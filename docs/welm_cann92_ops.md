@@ -5,10 +5,15 @@
 该镜像使用 Python 3.12、Torch/TorchNPU 2.13；运行时仍使用自己的 WeLM SGLang 分支。
 以下命令在 Linux 容器内执行，安装文件统一放在 `/usr/local/welm-ops/<算子名称>`。
 
+**CANN 9.2 不需要单独安装 SwigluGroup。上述镜像已确认提供 `cann_ops_nn` 的
+SwigluGroup 接口，直接使用 CANN 内置实现即可。** 本次只需单独编译安装
+下面的 TopK；不要运行 `swiglu_group_cann91/build_install.sh`，也不要另装
+SwigluGroup `.run` 或独立 Torch wheel。
+
 | 算子 | 本次操作 | 本地目录 |
 | --- | --- | --- |
 | MoeGatingTopK | 构建并安装含 PR #11671 的自定义算子 | `/usr/local/welm-ops/moe_gating_top_k` |
-| SwigluGroup | 复用已确认存在的 CANN 标准接口与底层算子 | `/usr/local/welm-ops/swiglu_group` 仅保存本地 JIT 缓存 |
+| SwigluGroup | **无需安装**，直接使用 CANN 9.2 内置算子及 Torch 接口 | `/usr/local/welm-ops/swiglu_group` 仅保存本地 JIT 缓存 |
 
 ## 1. TopK 完整编译、安装命令
 
@@ -101,10 +106,10 @@ export SGLANG_NPU_MOE_GATING_TOPK_SIGMOID_NO_RENORM=1
 旧的自行修改 `norm_type=1` 语义的 TopK 包不能代替此处的 mode 3 实现。
 不要同时加载新旧两个 TopK vendor；更新算子包或切换环境变量后重启服务。
 
-## 3. SwigluGroup：使用现有 CANN 接口
+## 3. CANN 9.2：无需安装 SwigluGroup
 
-已确认标准 `cann_ops_nn` 包含 SwigluGroup 时，不再运行独立安装脚本，不再构建
-SwigluGroup `.run` 或 Torch wheel。SGLang 现在默认选择标准包，并保留
+当前 CANN 9.2 镜像已确认提供标准 `cann_ops_nn` 的 SwigluGroup 接口，直接复用，
+无需安装独立算子包或 Torch wheel。SGLang 现在默认选择标准包，并保留
 `WELM_SWIGLU_TORCH_PACKAGE` 对旧独立包的覆盖能力。
 
 初始化仍在 FX tracing/图捕获前执行 `builder.load()`。首次加载可能编译 C++

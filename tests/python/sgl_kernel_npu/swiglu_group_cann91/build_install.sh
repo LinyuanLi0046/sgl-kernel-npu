@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # CANN 9.1 only: build the ops-nn operator and its standalone Torch subpackage.
+# CANN 9.2: use the built-in SwigluGroup and cann_ops_nn; no standalone install.
 set -Eeuo pipefail
 
 usage() {
     cat <<'EOF'
 Usage: bash build_install.sh --ops-nn /path/to/ops-nn --prefix /path/to/install [--jobs 16]
 
-For CANN 9.2 with the built-in SwigluGroup interface, do not run this installer.
+CANN 9.2: SwigluGroup needs NO standalone installation. Do not run this installer
+or install a separate SwigluGroup .run/Torch wheel; use the built-in interface.
 Source CANN's set_env.sh and export WELM_SWIGLU_TORCH_PACKAGE=cann_ops_nn instead.
 See README.md and the repository's docs/welm_cann92_ops.md for deployment.
 

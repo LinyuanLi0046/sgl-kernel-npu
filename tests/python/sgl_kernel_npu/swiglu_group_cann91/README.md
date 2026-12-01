@@ -1,13 +1,16 @@
 # WeLM SwigluGroup：CANN 9.2 内置接口与 CANN 9.1 独立安装
 
+**CANN 9.2 无需单独安装 SwigluGroup，直接使用内置算子和 `cann_ops_nn` 接口。
+本目录的 `build_install.sh` 仅用于 CANN 9.1，CANN 9.2 不需要运行。**
+
 这里的 SwigluGroup 是 BF16 routed FFN 中 `GMM1 -> SwigluGroup -> GMM2`
 之间的激活算子，不是 MXFP8 的 grouped-matmul-swiglu-quant 接口。
 
-## CANN 9.2：使用已存在的接口，不运行安装脚本
+## CANN 9.2：无需安装 SwigluGroup
 
-适用于已经确认存在
-`cann_ops_nn/ops/activation/swiglu_group/swiglu_group.py` 的运行环境。
-无需重新编译/安装 SwigluGroup 的 `.run` 或独立 Torch wheel。
+当前 CANN 9.2 镜像已经确认包含
+`cann_ops_nn/ops/activation/swiglu_group/swiglu_group.py`，无需编译或安装
+SwigluGroup 的 `.run`，也无需安装独立 Torch wheel。只需配置下面的运行环境。
 
 在每次启动 SGLang 前执行：
 
