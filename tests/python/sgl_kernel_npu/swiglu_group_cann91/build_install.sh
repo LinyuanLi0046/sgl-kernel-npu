@@ -1,12 +1,18 @@
 #!/usr/bin/env bash
-# Build the original ops-nn operator and its original, standalone Torch subpackage.
+# CANN 9.1 only: build the ops-nn operator and its standalone Torch subpackage.
 set -Eeuo pipefail
 
 usage() {
     cat <<'EOF'
 Usage: bash build_install.sh --ops-nn /path/to/ops-nn --prefix /path/to/install [--jobs 16]
 
+For CANN 9.2 with the built-in SwigluGroup interface, do not run this installer.
+Source CANN's set_env.sh and export WELM_SWIGLU_TORCH_PACKAGE=cann_ops_nn instead.
+See README.md and the repository's docs/welm_cann92_ops.md for deployment.
+
 Run in the serving Python environment, after sourcing CANN 9.1's set_env.sh.
+Use --prefix /usr/local/welm-ops/swiglu_group for the standalone installation.
+The custom .run installs directly under PREFIX/vendors; env.sh is at PREFIX/env.sh.
 Prerequisites: git, cmake, g++, python3 with torch/torch_npu, build, setuptools,
 wheel and ninja. ops-nn's third_party dependencies must be available locally
 or downloadable by its original build.sh. No CANN/PyTorch upgrade is performed.
@@ -39,7 +45,7 @@ export ASCEND_CANN_PACKAGE_PATH=${ASCEND_CANN_PACKAGE_PATH:-$ASCEND_HOME_PATH}
 [[ $(realpath "$ASCEND_CANN_PACKAGE_PATH") == "$(realpath "$ASCEND_HOME_PATH")" ]] || {
     echo 'ASCEND_CANN_PACKAGE_PATH and ASCEND_HOME_PATH point to different toolkits.' >&2; exit 2;
 }
-mkdir -p "$prefix/logs" "$prefix/opp" "$prefix/artifacts"
+mkdir -p "$prefix/logs" "$prefix/artifacts"
 log="$prefix/logs/build_$(date +%Y%m%d_%H%M%S)_$$.log"
 exec > >(tee "$log") 2>&1
 trap 'status=$?; echo "FAILED at line $LINENO (exit $status). Log: $log"; exit "$status"' ERR
@@ -61,7 +67,11 @@ print("Python:", sys.executable)
 print("torch:", torch.__version__, "torch_npu:", torch_npu.__version__)
 print("CANN:", version, "ASCEND_HOME_PATH:", os.environ["ASCEND_HOME_PATH"])
 if not version.startswith("9.1."):
-    raise SystemExit("This script targets CANN 9.1.x; source the intended toolkit first.")
+    raise SystemExit(
+        "This installer targets CANN 9.1.x. With CANN 9.2's built-in SwigluGroup "
+        "interface, skip installation and set WELM_SWIGLU_TORCH_PACKAGE=cann_ops_nn; "
+        "see README.md."
+    )
 PY
 command -v ninja >/dev/null || { echo 'ninja is installed but its executable is not in PATH.'; exit 1; }
 git -C "$repo" rev-parse HEAD
@@ -95,8 +105,8 @@ with zipfile.ZipFile(sys.argv[1]) as wheel:
             raise SystemExit("Wheel is missing " + suffix)
 PY
 cp "${runs[0]}" "${wheels[0]}" "$prefix/artifacts/"
-bash "${runs[0]}" --quiet --install-path="$prefix/opp"
-vendor_path="$prefix/opp/vendors/${vendor}_nn"
+bash "${runs[0]}" --quiet --install-path="$prefix"
+vendor_path="$prefix/vendors/${vendor}_nn"
 [[ -f "$vendor_path/op_api/lib/libcust_opapi.so" ]] || {
     echo "Missing custom ACLNN library under $vendor_path"; exit 1;
 }
