@@ -92,6 +92,20 @@ source "$INSTALL_DIR/env.sh"
 `torch.ops.cann_ops_nn.swiglu_group`。已经安装的旧目录不会被脚本迁移或删除；旧
 `env.sh` 仍指向其原路径。
 
+安装后只检查 eager 调用和数值，可运行独立的 `verify_eager.py`：
+
+```bash
+source /usr/local/welm-ops/swiglu_group/env.sh
+python3 tests/python/sgl_kernel_npu/swiglu_group_cann91/verify_eager.py --device 0
+```
+
+先 source 对应 CANN 9.1 的 `set_env.sh`，并使用 serving Python 环境。
+脚本打印实际 Python、Torch 包、JIT 桥接及加载的算子库路径；默认以 BF16
+`[128, 4096] -> [128, 2048]` 分别验证 40、1、128 个有效行，对比 CPU FP32
+参考计算舍入到 BF16 的结果。只检查有效行，不要求未定义的 padding 输出清零。
+成功输出 `EAGER_PASS`，失败退出码非零；不启动服务、不捕图、不调用编译器进行
+静态算子编译，也不采集 profiler。首次加载 Torch 桥接仍可能触发其 C++ JIT 构建。
+
 本目录的 `verify.py` 仍是原 CANN 9.1 专用诊断工具，不属于安装必需步骤，不能
 用于宣称 CANN 9.2 的静态编译或 SuperKernel 已验证。包/接口存在也不等于已验证
 当前硬件上的数值、静态选核或实际融合结果。

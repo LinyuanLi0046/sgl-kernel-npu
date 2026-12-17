@@ -188,11 +188,16 @@ class OpsLowLatencyCommStrategy(LowLatencyEPCommStrategy):
 
     def __init__(self, runtime, group: dist.ProcessGroup, comm_alg: Optional[str] = None):
         super().__init__(group)
-        is_950dt = torch_npu.npu.get_device_name().startswith("Ascend950DT")
-        # On 950DT, CANN 9.1 MTE uses fullmesh_v1 dispatch and default combine.
-        self._use_950dt_mte = is_950dt and comm_alg in (None, "", "fullmesh_v1")
+        device_name = torch_npu.npu.get_device_name()
+        # Hierarchy requires 16-rank alignment. PR EP8 uses the same
+        # fullmesh_v1 dispatch and default combine as DT.
+        use_mte = device_name.startswith("Ascend950DT") or (
+            device_name.startswith("Ascend950PR") and self.group_size == 8
+        )
         if comm_alg is None:
-            comm_alg = "fullmesh_v1" if is_950dt else "hierarchy"
+            comm_alg = "fullmesh_v1" if use_mte else "hierarchy"
+        # SGLang reads this flag for MTE padding and the TopK index dtype.
+        self._use_950dt_mte = use_mte and comm_alg in ("", "fullmesh_v1")
         comm_alg_support_list = ["hierarchy", "fullmesh_v1", "fullmesh_v2", "ccu", ""]
         torch._check(
             comm_alg in comm_alg_support_list,
@@ -211,7 +216,7 @@ class OpsLowLatencyCommStrategy(LowLatencyEPCommStrategy):
         Resolve communication attributes and masks before FX tracing/capture.
         """
         if not self._use_950dt_mte:
-            raise ValueError("WeLM full MoE requires Ascend950DT ops MTE dispatch")
+            raise ValueError("WeLM full MoE requires Ascend 950 ops MTE dispatch")
         if (hidden_size, topk, dtype) != (2048, 10, torch.bfloat16):
             raise ValueError("WeLM AscendC pack requires BF16 hidden=2048 and topk=10")
         if not 0 < capacity <= 128:
