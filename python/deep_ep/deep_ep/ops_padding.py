@@ -10,6 +10,8 @@ import torch
 def _get_pack_kernel():
     # Keep importing DeepEP and validating inputs independent of Triton/CANN.
     # Only the JIT object is cached; all output tensors belong to their caller.
+    # Ascend Triton resolves tl.constexpr from the kernel's module globals.
+    global tl
     import triton
     import triton.language as tl
 
