@@ -91,7 +91,7 @@ def check_eager(triton_fn, device):
     inplace = torch.ops.npu.welm_sigmoid_mul_.default
     # Tail heads, empty/maximum token batches and the production TP1/2/4 shapes.
     cases = [(0, 24), (1, 1), (1, 3), (1, 6), (2, 12),
-             (4, 24), (6, 24), (8, 24), (128, 24)]
+             (4, 24), (6, 24), (8, 24), (128, 24), (160, 6), (256, 24)]
     for batch, heads in cases:
         gate, attention = make_inputs(batch, heads, device, special=True)
         before = attention.clone()
@@ -267,8 +267,8 @@ def main():
     parser.add_argument("--profile-dir", type=Path)
     parser.add_argument("--json", type=Path)
     args = parser.parse_args()
-    if any(not 1 <= batch <= 128 for batch in args.batch_sizes):
-        parser.error("timing requires 1 <= batch size <= 128")
+    if any(not 1 <= batch <= 256 for batch in args.batch_sizes):
+        parser.error("timing requires 1 <= batch size <= 256")
     if min(args.copies, args.replays, args.rounds) <= 0 or args.min_speedup < 1.0:
         parser.error("counts must be positive and --min-speedup must be >= 1")
     if not args.triton_source.is_file():

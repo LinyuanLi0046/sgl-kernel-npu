@@ -6,7 +6,7 @@
 
 namespace welm_sigmoid_mul {
 constexpr uint32_t HEAD_DIM = 256;
-constexpr uint32_t MAX_TOKENS = 128;
+constexpr uint32_t MAX_TOKENS = 256;
 constexpr uint32_t MAX_HEADS = 24;
 // Start with 2 KiB of attention per core for small Decode batches. Larger
 // batches coalesce adjacent heads, up to one FP32 register of gate values.
