@@ -16,7 +16,7 @@ count and attention TP group, while this kernel sees only local tensors.
 ## Contract and Torch calls
 
 - Ascend 950 (DAV_3510); BF16 gate `[B,H,1]`, BF16 attention `[B,H,256]`.
-- Contiguous inputs on the same NPU; `0 <= B <= 128`, `1 <= H <= 24`.
+- Contiguous inputs on the same NPU; `0 <= B <= 256`, `1 <= H <= 24`.
 - Attention must start on a 32-byte boundary, as the model's Flash output does.
   Contiguous views with a misaligned storage offset are rejected before launch.
 - Decode shapes are supported; the op cannot infer a model's forward mode.
@@ -197,7 +197,7 @@ python tests/python/sgl_kernel_npu/bench_welm_sigmoid_mul.py \
 
 # Attention TP2; similarly use --heads 6 for attention TP4.
 python tests/python/sgl_kernel_npu/bench_welm_sigmoid_mul.py \
-  --batch-sizes 1 2 4 6 8 16 32 64 128 --heads 12 --json sigmoid_tp2.json
+  --batch-sizes 1 2 4 6 8 16 32 64 128 160 256 --heads 12 --json sigmoid_tp2.json
 
 # After building/installing the SK-enabled wheel:
 python tests/python/sgl_kernel_npu/bench_welm_sigmoid_mul.py \

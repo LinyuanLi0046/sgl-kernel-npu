@@ -452,8 +452,8 @@ def main():
     parser.add_argument("--dry-run", action="store_true", help="collect sources/build files and package without importing Torch or running NPU/tool commands")
     parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
-    if not (1 <= args.batch <= 128 and 1 <= args.heads <= 24 and args.device >= 0 and args.timeout > 0):
-        parser.error("requires 1<=batch<=128, 1<=heads<=24, device>=0, timeout>0")
+    if not (1 <= args.batch <= 256 and 1 <= args.heads <= 24 and args.device >= 0 and args.timeout > 0):
+        parser.error("requires 1<=batch<=256, 1<=heads<=24, device>=0, timeout>0")
     return worker(args) if args.worker else collect(args)
 
 

@@ -25,7 +25,7 @@ void CheckMetadata(const at::Tensor &gate, const at::Tensor &attention)
                 "welm_sigmoid_mul expects gate[B,H,1] and attention[B,H,256]");
     TORCH_CHECK(gate.size(0) <= welm_sigmoid_mul::MAX_TOKENS &&
                     gate.size(1) > 0 && gate.size(1) <= welm_sigmoid_mul::MAX_HEADS,
-                "welm_sigmoid_mul supports 0 <= B <= 128 and 1 <= H <= 24");
+                "welm_sigmoid_mul supports 0 <= B <= 256 and 1 <= H <= 24");
     TORCH_CHECK(gate.scalar_type() == at::kBFloat16 && attention.scalar_type() == at::kBFloat16,
                 "welm_sigmoid_mul requires BF16 gate and attention");
     TORCH_CHECK(gate.is_contiguous() && attention.is_contiguous(),
